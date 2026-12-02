@@ -220,7 +220,7 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
                 <th className="py-3.5 px-4 font-black text-slate-950">Section Banner &amp; Details</th>
                 <th className="py-3.5 px-4 font-black text-slate-950">Publish State</th>
                 <th className="py-3.5 px-4 font-black text-slate-950">Latest History Event</th>
-                <th className="py-3.5 px-4 font-black text-slate-950 text-right">Actions (View / Edit / Delete)</th>
+                <th className="py-3.5 px-4 font-black text-slate-950 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-xs">
@@ -364,9 +364,8 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
                               ? `Published (${formatCategoryName(record.category)} Slot)`
                               : 'Unpublished (History)'}
                           </div>
-                          <button
+                          {can('events.publish') && (<button
                             type="button"
-                            disabled={!can('events.publish')}
                             onClick={() => handleInitiatePublish(record)}
                             title={
                               record.published
@@ -394,7 +393,7 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
                                 </span>
                               </>
                             )}
-                          </button>
+                          </button>)}
                         </div>
                       </td>
 
@@ -452,18 +451,17 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
                             <span>View</span>
                           </button>
 
-                          <button
+                          {can('events.update') && (<button
                             type="button"
-                            disabled={!can('events.update')}
                             onClick={() => onEditRecord(record)}
                             className="px-2.5 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-md inline-flex items-center gap-1 transition-colors cursor-pointer"
                             title="Edit record in Admin Form"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>Edit</span>
-                          </button>
+                          </button>)}
 
-                          <button
+                          {can('events.delete') && (<button
                             type="button"
                             onClick={async () => {
                               if (!can('events.delete')) return;
@@ -471,12 +469,11 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
                               await loadPaginatedData();
                             }}
                             className="px-2.5 py-1.5 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-md inline-flex items-center gap-1 transition-colors cursor-pointer"
-                            disabled={!can('events.delete')}
                             title="Delete record from event_db"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Delete</span>
-                          </button>
+                          </button>)}
                         </div>
                       </td>
                     </tr>
@@ -716,7 +713,7 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
             </div>
 
             <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-              <button
+              {can('events.publish') && (<button
                 type="button"
                 onClick={async () => {
                   await handleInitiatePublish(viewingRecord);
@@ -731,12 +728,11 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
                 {viewingRecord.published
                   ? 'Unpublish Record'
                   : `Re-Publish as Active ${formatCategoryName(viewingRecord.category)} Card`}
-              </button>
+              </button>)}
 
               <div className="flex items-center gap-2">
-                <button
+                {can('events.update') && (<button
                   type="button"
-                  disabled={!can('events.update')}
                   onClick={() => {
                     const rec = viewingRecord;
                     setViewingRecord(null);
@@ -746,7 +742,7 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>Edit This Record</span>
-                </button>
+                </button>)}
                 <button
                   type="button"
                   onClick={() => setViewingRecord(null)}

@@ -552,7 +552,7 @@ export default function App() {
 
         {/* Zone 3: Primary action button */}
         <div className="flex items-center gap-2.5">
-          {activeTab === 'history-listing' && (
+          {activeTab === 'history-listing' && can('events.create') && (
             <button
               type="button"
               onClick={() => {
@@ -979,10 +979,9 @@ export default function App() {
                     {/* Publish Control + Form Actions */}
                     <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <button
+                        {can('events.publish') && (<button
                           type="button"
                           role="switch"
-                          disabled={!can('events.publish')}
                           aria-checked={formPublished}
                           onClick={() => setFormPublished((prev) => !prev)}
                           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
@@ -994,7 +993,7 @@ export default function App() {
                               formPublished ? 'translate-x-5' : 'translate-x-0'
                             }`}
                           />
-                        </button>
+                        </button>)}
                         <span className="text-xs font-semibold text-slate-900">
                           {formPublished
                             ? 'Publish State: Active (Published to Mobile App)'
@@ -1118,9 +1117,8 @@ export default function App() {
                           {sec.title}
                         </div>
                       </div>
-                      <button
+                      {can('events.publish') && (<button
                         type="button"
-                        disabled={!can('events.publish')}
                         onClick={() => handleTogglePublish(sec)}
                         className={`px-3 py-1.5 font-semibold rounded-md shrink-0 cursor-pointer transition-colors ${
                           sec.published
@@ -1131,7 +1129,7 @@ export default function App() {
                         {sec.published
                           ? 'Unpublish'
                           : 'Publish'}
-                      </button>
+                      </button>)}
                     </div>
                   ))}
                 </div>
