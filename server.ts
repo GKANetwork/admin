@@ -1038,6 +1038,21 @@ async function startServer() {
   const UPSTREAM_ADMIN_SERVICE = process.env.GHA_ADMIN_SERVICE_URL || 'http://localhost:8082';
   let loggedOfflineNotice = false;
 
+  // Feedback and Marketing are persisted only by the Java service; no preview-store fallback.
+  app.use(['/api/v1/events/feedback', '/api/v1/events/marketing'], async (req: Request, res: Response) => {
+    try {
+      const upstream = await fetch(`${UPSTREAM_ADMIN_SERVICE}${req.originalUrl}`, {
+        method: req.method,
+        headers: {'Content-Type':'application/json', ...(req.headers.authorization ? {Authorization:req.headers.authorization} : {})},
+        body: ['GET','HEAD'].includes(req.method) ? undefined : JSON.stringify(req.body ?? {}),
+        signal: AbortSignal.timeout(req.originalUrl.endsWith('/send') ? 120000 : 15000),
+      });
+      res.status(upstream.status);
+      res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/json');
+      res.send(await upstream.text());
+    } catch { res.status(502).json({message:'Admin service unavailable. Please retry.'}); }
+  });
+
   app.use('/api/v1/events/landing-sections', async (req: Request, res: Response, next) => {
     const corrId = (req as Request & { correlationId?: string }).correlationId || 'gha-proxy';
     const activeCfg = blobStorage.getActiveProfileConfig();

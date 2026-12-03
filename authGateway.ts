@@ -23,6 +23,19 @@ function csrf(req:Request,res:Response){
 export function eventPermission(method:string,route:string):string|null{
  if(method==='OPTIONS')return null;
  if(method==='GET'&&(route==='/landing-sections/published'||route==='/blobs'))return null;
+ if(/^\/feedback\/forms(?:\/[^/]+(?:\/responses|\/close)?)?$/.test(route)) {
+  if(method==='GET')return 'feedback.read';
+  if(method==='POST'||method==='PUT')return 'feedback.write';
+ }
+ if(/^\/feedback(?:\/[^/]+)?$/.test(route)) {
+  if(method==='GET')return 'feedback.read';
+  if(method==='POST'||method==='PUT')return 'feedback.write';
+ }
+ if(route.startsWith('/marketing/')) {
+  if(method==='POST'&&/^\/marketing\/campaigns\/[^/]+\/send$/.test(route))return 'marketing.send';
+  if(method==='GET'&&/^\/marketing\/campaigns(?:\/[^/]+(?:\/audience)?)?$/.test(route))return 'marketing.read';
+  if((method==='POST'||method==='PUT')&&/^\/marketing\/campaigns(?:\/[^/]+)?$/.test(route))return 'marketing.write';
+ }
  const item=/^\/landing-sections\/[^/]+$/.test(route);
  if(method==='GET'&&item)return 'events.read';
  if(method==='POST'&&route==='/landing-sections')return 'events.create';

@@ -18,6 +18,6 @@ export function AuthGate({children}:{children:React.ReactNode}){
  if(error)return <main className="min-h-screen flex flex-col items-center justify-center gap-5 bg-slate-50 p-8"><h1 className="text-xl font-semibold">Workspace access</h1><p role="alert">{error}</p><button onClick={()=>location.reload()}>Retry</button><button onClick={signOut}>Sign out</button></main>;
  if(!user)return <div className="p-12 text-slate-500">Checking employee session…</div>;
  const can=(permission:string)=>user.superAdmin||user.permissions.includes(permission);
- if(!can('events.read'))return <main className="p-12"><h1>No event viewing permission</h1><p>Ask your administrator to assign an Events role with read access.</p><button onClick={signOut}>Sign out</button></main>;
+ if(!['events.read','feedback.read','marketing.read'].some(can))return <main className="p-12"><h1>No workspace viewing permission</h1><p>Ask your administrator to assign a role with read access to a workspace.</p><button onClick={signOut}>Sign out</button></main>;
  return <Access.Provider value={{user,can}}><div className="flex items-center justify-end gap-4 border-b border-slate-200 bg-slate-900 px-6 py-2 text-xs text-white"><span>{user.name}</span>{(user.superAdmin || user.accessibleApps?.includes('auth-console')) && <a className="text-emerald-200" href="/auth/?app=auth-console">Identity & Access</a>}<button onClick={signOut}>Sign out</button></div>{children}</Access.Provider>;
 }

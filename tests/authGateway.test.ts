@@ -32,3 +32,18 @@ test('function mapping exposes only published mobile reads',()=>{
  assert.equal(eventPermission('DELETE','/landing-sections/1'),'events.delete');
  assert.equal(eventPermission('POST','/unknown'),'__deny__');
 });
+
+test('engagement functions have independent permissions and no public writes',()=>{
+ assert.equal(eventPermission('GET','/feedback'),'feedback.read');
+ assert.equal(eventPermission('PUT','/feedback/f1'),'feedback.write');
+ assert.equal(eventPermission('GET','/marketing/campaigns/c1/audience'),'marketing.read');
+ assert.equal(eventPermission('POST','/marketing/campaigns/c1/send'),'marketing.send');
+ assert.equal(eventPermission('PUT','/marketing/campaigns/c1/send'),'__deny__');
+ assert.equal(eventPermission('DELETE','/feedback/f1'),'__deny__');
+});
+test('form builder and response review are protected feedback operations',()=>{
+ assert.equal(eventPermission('GET','/feedback/forms'),'feedback.read');
+ assert.equal(eventPermission('GET','/feedback/forms/f1/responses'),'feedback.read');
+ assert.equal(eventPermission('POST','/feedback/forms/f1/close'),'feedback.write');
+ assert.equal(eventPermission('POST','/attendee-feedback/f1/responses'),'__deny__');
+});

@@ -1,3 +1,5 @@
+import FeedbackFormsPage from './components/FeedbackFormsPage';
+import EngagementPage from './components/EngagementPage';
 import {useEventAccess} from './AuthGate';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -71,9 +73,7 @@ const primaryMenus = [
 ];
 
 const comingSoonPages = {
-  feedback: { title: 'Feedback', description: 'Review and manage feedback from the GHA mobile app.' },
   analytics: { title: 'Analytics', description: 'Explore engagement and performance for GHA mobile content.' },
-  marketing: { title: 'Marketing', description: 'Manage campaigns and communications for GHA audiences.' },
   community: { title: 'Community', description: 'Connect with the GHA learner and clinician community.' },
 };
 
@@ -83,7 +83,7 @@ export default function App() {
 
   const isStudio = isAiStudioEnvironment();
   // By default, open Landing page which is the Listing page as requested
-  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>('history-listing');
+  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>(can('events.read')?'history-listing':can('feedback.read')?'feedback':'marketing');
   const [gatewayConfig, setGatewayConfig] = useState<GhaGatewayConfigInfo | null>(null);
   const [adminSections, setAdminSections] = useState<LandingSectionRecord[]>([]);
   const [publishedSections, setPublishedSections] = useState<LandingSectionRecord[]>([]);
@@ -153,6 +153,7 @@ export default function App() {
   };
 
   const fetchAllData = useCallback(async () => {
+    if (!can('events.read')) { setLoading(false); return; }
     setLoading(true);
     try {
       const [cfg, allAdmin, pubOnly, logsData] = await Promise.all([
@@ -571,7 +572,7 @@ export default function App() {
 
       <nav aria-label="Main menu" className="sticky top-16 z-20 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-6">
-          {primaryMenus.map(({ label, tab, icon: Icon }) => {
+          {primaryMenus.filter(({tab}) => tab === 'feedback' ? can('feedback.read') : tab === 'marketing' ? can('marketing.read') : can('events.read')).map(({ label, tab, icon: Icon }) => {
             const selected = activeTab === tab || (tab === 'history-listing' && activeTab === 'admin-manager');
             return (
               <button
@@ -1051,14 +1052,14 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'feedback' && <FeedbackFormsPage />}
+        {activeTab === 'marketing' && <EngagementPage key="marketing" kind="marketing" />}
         {activeTab in comingSoonPages && (() => {
           const page = comingSoonPages[activeTab as keyof typeof comingSoonPages];
           return (
             <section className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                {activeTab === 'feedback' && <MessageSquare className="h-6 w-6" />}
                 {activeTab === 'analytics' && <BarChart3 className="h-6 w-6" />}
-                {activeTab === 'marketing' && <Megaphone className="h-6 w-6" />}
                 {activeTab === 'community' && <Users className="h-6 w-6" />}
               </div>
               <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">{page.title}</h1>
