@@ -1,3 +1,4 @@
+import CustomerEngagementPage from './components/CustomerEngagementPage';
 import FeedbackFormsPage from './components/FeedbackFormsPage';
 import EngagementPage from './components/EngagementPage';
 import {useEventAccess} from './AuthGate';
@@ -62,9 +63,11 @@ type ActiveWorkspaceTab =
   | 'feedback'
   | 'analytics'
   | 'marketing'
-  | 'community';
+  | 'community'
+  | 'customer-engagement';
 
 const primaryMenus = [
+  { label: 'Customer Engagement', tab: 'customer-engagement' as const, icon: Users },
   { label: 'Mobile Landing Content', tab: 'history-listing' as const, icon: Smartphone },
   { label: 'Feedback', tab: 'feedback' as const, icon: MessageSquare },
   { label: 'Analytics', tab: 'analytics' as const, icon: BarChart3 },
@@ -83,7 +86,7 @@ export default function App() {
 
   const isStudio = isAiStudioEnvironment();
   // By default, open Landing page which is the Listing page as requested
-  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>(can('events.read')?'history-listing':can('feedback.read')?'feedback':'marketing');
+  const [activeTab, setActiveTab] = useState<ActiveWorkspaceTab>(can('events.read')?'history-listing':can('feedback.read')?'feedback':can('engagement.read')?'customer-engagement':'marketing');
   const [gatewayConfig, setGatewayConfig] = useState<GhaGatewayConfigInfo | null>(null);
   const [adminSections, setAdminSections] = useState<LandingSectionRecord[]>([]);
   const [publishedSections, setPublishedSections] = useState<LandingSectionRecord[]>([]);
@@ -572,7 +575,7 @@ export default function App() {
 
       <nav aria-label="Main menu" className="sticky top-16 z-20 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-6">
-          {primaryMenus.filter(({tab}) => tab === 'feedback' ? can('feedback.read') : tab === 'marketing' ? can('marketing.read') : can('events.read')).map(({ label, tab, icon: Icon }) => {
+          {primaryMenus.filter(({tab}) => tab === 'customer-engagement' ? can('engagement.read') : tab === 'feedback' ? can('feedback.read') : tab === 'marketing' ? can('marketing.read') : can('events.read')).map(({ label, tab, icon: Icon }) => {
             const selected = activeTab === tab || (tab === 'history-listing' && activeTab === 'admin-manager');
             return (
               <button
@@ -1052,6 +1055,7 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'customer-engagement' && <CustomerEngagementPage />}
         {activeTab === 'feedback' && <FeedbackFormsPage />}
         {activeTab === 'marketing' && <EngagementPage key="marketing" kind="marketing" />}
         {activeTab in comingSoonPages && (() => {

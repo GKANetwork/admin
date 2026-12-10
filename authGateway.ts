@@ -23,6 +23,13 @@ function csrf(req:Request,res:Response){
 export function eventPermission(method:string,route:string):string|null{
  if(method==='OPTIONS')return null;
  if(method==='GET'&&(route==='/landing-sections/published'||route==='/blobs'))return null;
+ if(route.startsWith('/customer-engagement/')) {
+  if(method==='GET'&&/^\/customer-engagement\/(catalog(?:\/[^/]+)?|engagements|imports|source-offerings)$/.test(route))return 'engagement.read';
+  if(method==='POST'&&route==='/customer-engagement/imports/request')return 'engagement.import';
+  if(method==='POST'&&route==='/customer-engagement/source-offerings/sync')return 'engagement.write';
+  if(method==='POST'&&route==='/customer-engagement/catalog')return 'engagement.write';
+  if((method==='PUT'||method==='DELETE')&&/^\/customer-engagement\/catalog\/[^/]+$/.test(route))return 'engagement.write';
+ }
  if(/^\/feedback\/forms(?:\/[^/]+(?:\/responses|\/close)?)?$/.test(route)) {
   if(method==='GET')return 'feedback.read';
   if(method==='POST'||method==='PUT')return 'feedback.write';

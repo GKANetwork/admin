@@ -47,3 +47,17 @@ test('form builder and response review are protected feedback operations',()=>{
  assert.equal(eventPermission('POST','/feedback/forms/f1/close'),'feedback.write');
  assert.equal(eventPermission('POST','/attendee-feedback/f1/responses'),'__deny__');
 });
+
+test('customer engagement requires explicit catalog and import permissions',()=>{
+ assert.equal(eventPermission('GET','/customer-engagement/catalog'),'engagement.read');
+ assert.equal(eventPermission('POST','/customer-engagement/catalog'),'engagement.write');
+ assert.equal(eventPermission('DELETE','/customer-engagement/catalog/c1'),'engagement.write');
+ assert.equal(eventPermission('GET','/customer-engagement/engagements'),'engagement.read');
+ assert.equal(eventPermission('POST','/customer-engagement/imports/request'),'engagement.import');
+ assert.equal(eventPermission('PUT','/customer-engagement/imports/request'),'__deny__');
+});
+
+test('offering sync is independent of customer import permission',()=>{
+ assert.equal(eventPermission('GET','/customer-engagement/source-offerings'),'engagement.read');
+ assert.equal(eventPermission('POST','/customer-engagement/source-offerings/sync'),'engagement.write');
+});

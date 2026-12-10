@@ -1038,6 +1038,21 @@ async function startServer() {
   const UPSTREAM_ADMIN_SERVICE = process.env.GHA_ADMIN_SERVICE_URL || 'http://localhost:8082';
   let loggedOfflineNotice = false;
 
+  // Customer engagement is owned by its own service; preserve the admin authorization boundary.
+  app.use('/api/v1/events/customer-engagement', async (req: Request, res: Response) => {
+    const base=process.env.GHA_CUSTOMER_ENGAGEMENT_URI || (process.env.SPRING_PROFILES_ACTIVE==='vm'?'http://127.0.0.1:6008':'http://127.0.0.1:8088');
+    const permissions=(req as Request & {employeePermissions?:string[]}).employeePermissions || [];
+    try {
+      const upstream=await fetch(base+req.originalUrl.replace('/api/v1/events/customer-engagement','/api/v1/customer-engagement/admin'),{
+        method:req.method, headers:{'Content-Type':'application/json','X-GHA-Internal-Key':process.env.GHA_INTERNAL_SERVICE_KEY||'',
+          'X-GHA-Permissions':permissions.join(',')},
+        body:['GET','HEAD'].includes(req.method)?undefined:JSON.stringify(req.body||{}),signal:AbortSignal.timeout(15000)});
+      res.status(upstream.status);
+      if(upstream.status===204){res.end();return;}
+      res.setHeader('Content-Type',upstream.headers.get('content-type')||'application/json');res.send(await upstream.text());
+    }catch{res.status(503).json({message:'Customer engagement service unavailable'});}
+  });
+
   // Feedback and Marketing are persisted only by the Java service; no preview-store fallback.
   app.use(['/api/v1/events/feedback', '/api/v1/events/marketing'], async (req: Request, res: Response) => {
     try {
