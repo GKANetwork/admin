@@ -1,3 +1,4 @@
+import {responseErrorMessage} from '../apiErrors';
 import {
   BlobProviderType,
   DebugLogEntry,
@@ -18,7 +19,7 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
 
   async getGatewayConfig(): Promise<GhaGatewayConfigInfo> {
     const res = await fetch(`${this.baseUrl}/config`);
-    if (!res.ok) throw new Error('Failed to fetch GHA Gateway configuration');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to fetch GHA Gateway configuration'));
     return res.json();
   }
 
@@ -28,7 +29,7 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ profile }),
     });
-    if (!res.ok) throw new Error('Failed to switch active Spring profile');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to switch active Spring profile'));
     return res.json();
   }
 
@@ -41,7 +42,7 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ blobStoreBasePath: newBasePath, blobProvider }),
     });
-    if (!res.ok) throw new Error('Failed to update blob store base path property');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to update blob store base path property'));
     return res.json();
   }
 
@@ -51,12 +52,13 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
     if (profile) params.set('profile', profile);
     const qs = params.toString() ? `?${params.toString()}` : '';
     const res = await fetch(`${this.baseUrl}/logs${qs}`);
-    if (!res.ok) throw new Error('Failed to load debug logs');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to load debug logs'));
     return res.json();
   }
 
   async clearDebugLogs(): Promise<void> {
-    await fetch(`${this.baseUrl}/logs`, { method: 'DELETE' });
+    const res = await fetch(`${this.baseUrl}/logs`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(await responseErrorMessage(res));
   }
 
   async getPaginatedListing(params: ListingQueryParams): Promise<PaginatedLandingSectionsResponse> {
@@ -69,26 +71,26 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
     if (params.search && params.search.trim()) searchParams.set('search', params.search.trim());
 
     const res = await fetch(`${this.baseUrl}/landing-sections/listing?${searchParams.toString()}`);
-    if (!res.ok) throw new Error('Failed to fetch paginated history listing');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to fetch paginated history listing'));
     return res.json();
   }
 
   async getSectionById(id: string): Promise<LandingSectionRecord> {
     const res = await fetch(`${this.baseUrl}/landing-sections/${encodeURIComponent(id)}`);
-    if (!res.ok) throw new Error(`Failed to fetch landing section for _id=${id}`);
+    if (!res.ok) throw new Error(await responseErrorMessage(res, `Failed to fetch landing section for _id=${id}`));
     return res.json();
   }
 
   async getAllAdminSections(): Promise<LandingSectionRecord[]> {
     const res = await fetch(`${this.baseUrl}/landing-sections/admin`);
-    if (!res.ok) throw new Error('Failed to load admin landing sections from event.landing_sections');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to load admin landing sections from event.landing_sections'));
     return res.json();
   }
 
   async getPublishedMobileSections(category?: LandingCategory): Promise<LandingSectionRecord[]> {
     const query = category ? `?category=${encodeURIComponent(category)}` : '';
     const res = await fetch(`${this.baseUrl}/landing-sections/published${query}`);
-    if (!res.ok) throw new Error('Failed to load published mobile landing sections');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to load published mobile landing sections'));
     return res.json();
   }
 
@@ -98,10 +100,7 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: 'Failed to create section' }));
-      throw new Error(err.error || 'Failed to create section');
-    }
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to create section'));
     return res.json();
   }
 
@@ -114,10 +113,7 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: 'Failed to update section' }));
-      throw new Error(err.error || 'Failed to update section');
-    }
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to update section'));
     return res.json();
   }
 
@@ -127,7 +123,7 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ published }),
     });
-    if (!res.ok) throw new Error('Failed to update publish status');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to update publish status'));
     return res.json();
   }
 
@@ -135,12 +131,12 @@ class GhaHttpGatewayAdapter implements GhaEventGatewayPort {
     const res = await fetch(`${this.baseUrl}/landing-sections/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
-    if (!res.ok) throw new Error('Failed to delete landing section');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to delete landing section'));
   }
 
   async getJavaBackendSources(): Promise<JavaSourceArtifact[]> {
     const res = await fetch(`${this.baseUrl}/java-sources`);
-    if (!res.ok) throw new Error('Failed to load Java 17 source artifacts');
+    if (!res.ok) throw new Error(await responseErrorMessage(res, 'Failed to load Java 17 source artifacts'));
     return res.json();
   }
 }

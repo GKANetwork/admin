@@ -109,7 +109,7 @@ export const LandingRecordsListingPage: React.FC<LandingRecordsListingPageProps>
     } catch (err) {
       if (requestId !== listingRequest.current) return;
       console.error('Failed to load paginated landing sections:', err);
-      setLoadError('Could not load records for the selected vertical. Please retry.');
+      setLoadError(err instanceof Error ? err.message : 'Could not load records for the selected vertical. Please retry.');
     } finally {
       if (requestId === listingRequest.current) setLoading(false);
     }

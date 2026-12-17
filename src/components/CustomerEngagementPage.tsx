@@ -1,3 +1,4 @@
+import {apiErrorMessage} from '../apiErrors';
 import React,{useEffect,useState} from 'react';
 import {useEventAccess} from '../AuthGate';
 
@@ -12,7 +13,7 @@ const base='/api/v1/events/customer-engagement';
 async function request<T>(path:string,method='GET',body?:unknown):Promise<T>{
  const r=await fetch(base+path,{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
  if(r.status===204)return undefined as T;
- const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||data.detail||data.error||'Request failed');return data;
+ const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(apiErrorMessage(data,r.status));return data;
 }
 const button='rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const field='w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm';

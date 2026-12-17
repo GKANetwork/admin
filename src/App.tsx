@@ -1,3 +1,4 @@
+import {responseErrorMessage} from './apiErrors';
 import CustomerEngagementPage from './components/CustomerEngagementPage';
 import FeedbackFormsPage from './components/FeedbackFormsPage';
 import EngagementPage from './components/EngagementPage';
@@ -129,7 +130,7 @@ export default function App() {
     setCopyingSyncCmd(true);
     try {
       const res = await fetch('/api/v1/events/export/local-sync-command');
-      if (!res.ok) throw new Error('Failed to build sync command');
+      if (!res.ok) throw new Error(await responseErrorMessage(res, 'Could not prepare the sync command. Please retry.'));
       const data = await res.json();
       await navigator.clipboard.writeText(data.command);
       setCopiedSyncCmd(true);

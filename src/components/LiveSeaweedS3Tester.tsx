@@ -1,3 +1,4 @@
+import {apiErrorMessage} from '../apiErrors';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Upload, RefreshCw, HardDrive, CheckCircle2, ExternalLink } from 'lucide-react';
 
@@ -35,7 +36,7 @@ export const LiveSeaweedS3Tester: React.FC<LiveSeaweedS3TesterProps> = ({
       const res = await fetch('/api/v1/events/s3/list');
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
+        throw new Error(apiErrorMessage(data,res.status));
       }
       setEndpoint(data.endpoint || 'http://103.118.17.94:8333');
       setBucket(data.bucket || 'gha-files');
@@ -76,7 +77,7 @@ export const LiveSeaweedS3Tester: React.FC<LiveSeaweedS3TesterProps> = ({
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || `Upload failed with HTTP ${res.status}`);
+        throw new Error(apiErrorMessage(data,res.status));
       }
       setLastUploadedUri(data.s3Uri);
       if (Array.isArray(data.objects)) {

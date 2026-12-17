@@ -1,3 +1,4 @@
+import {apiErrorMessage} from '../apiErrors';
 import React, {useEffect, useState} from 'react';
 import {Plus, Search, RefreshCw, X, Eye, Pencil, Send, MessageSquare, Megaphone} from 'lucide-react';
 import {useEventAccess} from '../AuthGate';
@@ -14,7 +15,7 @@ type Audience={recipients:string[];count:number};
 async function request<T>(url:string,method='GET',body?:unknown):Promise<T>{
  const response=await fetch(url,{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.message||data.detail||data.error||'Request failed. Please retry.');
+ if(!response.ok)throw new Error(apiErrorMessage(data,response.status));
  return data;
 }
 const inputClass='w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100';

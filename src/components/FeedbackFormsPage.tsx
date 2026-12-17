@@ -1,3 +1,4 @@
+import {apiErrorMessage} from '../apiErrors';
 import React,{useEffect,useRef,useState} from 'react';
 import {Plus,X,ArrowUp,ArrowDown,Trash2} from 'lucide-react';
 import {useEventAccess} from '../AuthGate';
@@ -6,7 +7,7 @@ type Form={id?:string;title:string;description:string;scope:'APP'|'EVENT';eventI
 type Response={id:string;userId:string;submittedAt:string;answers:Record<string,string[]>};
 type Page<T>={content:T[];totalElements:number;totalPages:number};
 const base='/api/v1/events/feedback/forms';
-async function api<T>(path='',method='GET',body?:unknown):Promise<T>{const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||data.detail||data.error||'Request failed');return data;}
+async function api<T>(path='',method='GET',body?:unknown):Promise<T>{const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(apiErrorMessage(data,r.status));return data;}
 const field='w-full rounded-lg border border-slate-300 p-2 text-sm';const button='inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const newQuestion=():Question=>({id:crypto.randomUUID(),label:'',type:'TEXT',required:true,options:[]});
 export default function FeedbackFormsPage(){
