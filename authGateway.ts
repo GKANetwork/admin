@@ -39,6 +39,7 @@ export function eventPermission(method:string,route:string):string|null{
   if(method==='POST'||method==='PUT')return 'feedback.write';
  }
  if(route.startsWith('/marketing/')) {
+  if((method==='POST'&&route==='/marketing/push-tests')||(method==='GET'&&route==='/marketing/push-tests/devices'))return 'marketing.send';
   if(method==='POST'&&/^\/marketing\/campaigns\/[^/]+\/send$/.test(route))return 'marketing.send';
   if(method==='GET'&&/^\/marketing\/campaigns(?:\/[^/]+(?:\/audience)?)?$/.test(route))return 'marketing.read';
   if((method==='POST'||method==='PUT')&&/^\/marketing\/campaigns(?:\/[^/]+)?$/.test(route))return 'marketing.write';

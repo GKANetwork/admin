@@ -1,3 +1,4 @@
+import PushTestPanel from './PushTestPanel';
 import {apiErrorMessage} from '../apiErrors';
 import React, {useEffect, useState} from 'react';
 import {Plus, Search, RefreshCw, X, Eye, Pencil, Send, MessageSquare, Megaphone} from 'lucide-react';
@@ -59,6 +60,7 @@ export default function EngagementPage({kind}:{kind:'feedback'|'marketing'}){
   <header className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">GHA ADMIN</p><h1 className="mt-1 text-2xl font-bold">{marketing?'Marketing campaigns':'Feedback inbox'}</h1><p className="mt-1 text-sm text-slate-500">{marketing?'Prepare email campaigns, preview recipients, and dispatch with approval.':'Record and follow up on feedback about the app or a specific event.'}</p></div>
    {canWrite&&<button className={buttonClass} onClick={create}><Plus size={16}/>{marketing?'Create campaign':'Record feedback'}</button>}
   </header>
+  {marketing&&canSend&&<PushTestPanel/>}
   {error&&!record&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
   {notice&&<p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
   <div className="flex flex-wrap gap-3"><form className="flex gap-2" onSubmit={e=>{e.preventDefault();setPage(0);setQuery(search);}}><input aria-label="Search" maxLength={200} className={inputClass} placeholder={marketing?'Search campaigns':'Search feedback subjects'} value={search} onChange={e=>setSearch(e.target.value)}/><button className={buttonClass}><Search size={16}/>Search</button></form>

@@ -61,3 +61,10 @@ test('offering sync is independent of customer import permission',()=>{
  assert.equal(eventPermission('GET','/customer-engagement/source-offerings'),'engagement.read');
  assert.equal(eventPermission('POST','/customer-engagement/source-offerings/sync'),'engagement.write');
 });
+
+test('push testing requires send permission for both lookup and sending',()=>{
+ assert.equal(eventPermission('GET','/marketing/push-tests/devices'),'marketing.send');
+ assert.equal(eventPermission('POST','/marketing/push-tests'),'marketing.send');
+ assert.equal(eventPermission('GET','/marketing/push-tests'),'__deny__');
+ assert.equal(eventPermission('DELETE','/marketing/push-tests'),'__deny__');
+});
