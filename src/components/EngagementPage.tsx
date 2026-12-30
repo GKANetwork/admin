@@ -24,6 +24,7 @@ const buttonClass='inline-flex items-center gap-2 rounded-lg border border-slate
 const statuses={feedback:['NEW','IN_PROGRESS','RESOLVED','ARCHIVED'],marketing:['DRAFT','READY','PREPARING','QUEUING','QUEUED','NEEDS_REVIEW','ARCHIVED']};
 export default function EngagementPage({kind}:{kind:'feedback'|'marketing'}){
  const {can}=useEventAccess();const marketing=kind==='marketing';
+ const [pushOpen,setPushOpen]=useState(false);
  const base='/api/v1/events/'+(marketing?'marketing/campaigns':'feedback');
  const canRead=can(`${kind}.read`),canWrite=can(`${kind}.write`),canSend=marketing&&can('marketing.send');
  const [listing,setListing]=useState<Listing>({content:[],totalElements:0,page:0,size:20,totalPages:0});
@@ -58,9 +59,10 @@ export default function EngagementPage({kind}:{kind:'feedback'|'marketing'}){
  if(!canRead)return <section className="rounded-xl border bg-white p-8"><h1 className="text-xl font-bold">{marketing?'Marketing':'Feedback'}</h1><p className="mt-2 text-slate-600">Ask an administrator for {kind}.read access.</p></section>;
  return <section className="space-y-5">
   <header className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">GHA ADMIN</p><h1 className="mt-1 text-2xl font-bold">{marketing?'Marketing campaigns':'Feedback inbox'}</h1><p className="mt-1 text-sm text-slate-500">{marketing?'Prepare email campaigns, preview recipients, and dispatch with approval.':'Record and follow up on feedback about the app or a specific event.'}</p></div>
+   {marketing&&canSend&&<button className={buttonClass} onClick={()=>setPushOpen(true)}><Send size={16}/>Test push notification</button>}
    {canWrite&&<button className={buttonClass} onClick={create}><Plus size={16}/>{marketing?'Create campaign':'Record feedback'}</button>}
   </header>
-  {marketing&&canSend&&<PushTestPanel/>}
+  {marketing&&canSend&&pushOpen&&<PushTestPanel onClose={()=>setPushOpen(false)}/>}
   {error&&!record&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
   {notice&&<p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
   <div className="flex flex-wrap gap-3"><form className="flex gap-2" onSubmit={e=>{e.preventDefault();setPage(0);setQuery(search);}}><input aria-label="Search" maxLength={200} className={inputClass} placeholder={marketing?'Search campaigns':'Search feedback subjects'} value={search} onChange={e=>setSearch(e.target.value)}/><button className={buttonClass}><Search size={16}/>Search</button></form>

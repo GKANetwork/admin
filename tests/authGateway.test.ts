@@ -63,6 +63,7 @@ test('offering sync is independent of customer import permission',()=>{
 });
 
 test('push testing requires send permission for both lookup and sending',()=>{
+ assert.equal(eventPermission('GET','/marketing/push-tests/registered-devices'),'marketing.send');
  assert.equal(eventPermission('GET','/marketing/push-tests/devices'),'marketing.send');
  assert.equal(eventPermission('POST','/marketing/push-tests'),'marketing.send');
  assert.equal(eventPermission('GET','/marketing/push-tests'),'__deny__');
